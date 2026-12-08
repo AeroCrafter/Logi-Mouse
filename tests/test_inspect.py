@@ -25,5 +25,55 @@ class InventoryTest(unittest.TestCase):
         self.assertIsNone(probe.single_dpi_range(other_layout))
 
 
+class ReceiverInventoryTest(unittest.TestCase):
+    class Receiver:
+        def __init__(self, *, wireless_id="40BC", online=False, paired=True):
+            self.wireless_id = bytes.fromhex(wireless_id)
+            self.online = online
+            self.paired = paired
+            self.requests = []
+
+        def write(self, report):
+            self.requests.append(report)
+            return len(report)
+
+        def read(self, size, timeout):
+            report = self.requests[-1]
+            if report == bytes.fromhex("10 FF 81 02 00 00 00"):
+                return bytes.fromhex("10 FF 81 02 00") + bytes((self.paired, 0))
+            if report == bytes.fromhex("10 FF 83 B5 20 00 00"):
+                return (bytes.fromhex("11 FF 83 B5 20 00 00")
+                        + self.wireless_id).ljust(20, b"\0")
+            if len(report) == 7 and report[:3] == bytes.fromhex("10 01 00") and report[3] >> 4 == 1:
+                if self.online:
+                    return report[:4] + bytes.fromhex("04 02") + report[6:7]
+                return bytes.fromhex("10 01 8F 00") + report[3:4] + bytes.fromhex("08 00")
+            raise AssertionError(f"Unexpected HID++ request {report.hex(' ')}")
+
+    def test_paired_slot_without_a_reply_does_not_confirm_wireless(self):
+        receiver = self.Receiver()
+        self.assertEqual(probe.receiver_inventory(receiver), {
+            "paired_device_count": 1, "paired_wireless_model_id": "40BC", "wireless_hidpp": None,
+        })
+
+    def test_reply_from_paired_mouse_confirms_the_wireless_link(self):
+        receiver = self.Receiver(online=True)
+        self.assertEqual(probe.receiver_inventory(receiver)["wireless_hidpp"], "4.2")
+
+    def test_receiver_with_different_mouse_does_not_ping_its_slot(self):
+        receiver = self.Receiver(wireless_id="40BD")
+        info = probe.receiver_inventory(receiver)
+        self.assertEqual(info["paired_wireless_model_id"], "40BD")
+        self.assertIsNone(info["wireless_hidpp"])
+        self.assertEqual(len(receiver.requests), 2)
+
+    def test_unpaired_receiver_does_not_read_an_empty_slot(self):
+        receiver = self.Receiver(paired=False)
+        self.assertEqual(probe.receiver_inventory(receiver), {
+            "paired_device_count": 0, "paired_wireless_model_id": None, "wireless_hidpp": None,
+        })
+        self.assertEqual(len(receiver.requests), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

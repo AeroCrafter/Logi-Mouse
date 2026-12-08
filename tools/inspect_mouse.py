@@ -2,14 +2,21 @@
 # requires-python = ">=3.10"
 # dependencies = ["hidapi==0.16.0"]
 # ///
-"""Read the wired G304 X's advertised HID++ capabilities and operating settings."""
+"""Read G304 X HID++ operating settings or check its LIGHTSPEED receiver."""
 
+import argparse
 import ctypes
 import json
 import secrets
 import sys
 import time
 from functools import partial
+
+
+class HidppError(OSError):
+    def __init__(self, code, frame):
+        super().__init__(f"HID++ error 0x{code:02X} for {frame[2:4].hex()}")
+        self.code = code
 
 
 def u16(data, offset):
@@ -47,10 +54,7 @@ def single_dpi_range(data):
     return None
 
 
-def read_reply(device, software_id, index, function, params=b"", *, need=1):
-    # An HID output report carries the query. Only getter functions are used below.
-    header = bytes((0x11, 0xFF, index, function << 4 | software_id))
-    frame = header + params.ljust(16, b"\0")
+def exchange(device, frame, *, need=1):
     if device.write(frame) != len(frame):
         raise OSError("Incomplete HID++ query")
     deadline = time.monotonic() + 1.5
@@ -58,15 +62,22 @@ def read_reply(device, software_id, index, function, params=b"", *, need=1):
         reply = bytes(device.read(20, max(1, int(remaining * 1000))))
         if not reply:
             break
-        if (reply[0], len(reply)) not in ((0x10, 7), (0x11, 20)) or reply[1] != 0xFF:
+        if (reply[0], len(reply)) not in ((0x10, 7), (0x11, 20)) or reply[1] != frame[1]:
             continue
-        if reply[2] == 0xFF and reply[3:5] == header[2:4]:
-            raise OSError(f"HID++ error 0x{reply[5]:02X} for {index:02X}/{function:X}")
-        if reply[2:4] == header[2:4]:
+        if reply[2] in (0x8F, 0xFF) and reply[3:5] == frame[2:4]:
+            raise HidppError(reply[5], frame)
+        if reply[2:4] == frame[2:4]:
             if len(reply) - 4 < need:
-                raise OSError(f"Truncated HID++ reply for {index:02X}/{function:X}")
+                raise OSError(f"Truncated HID++ reply for {frame[2:4].hex()}")
             return reply[4:]
-    raise TimeoutError(f"No HID++ reply for {index:02X}/{function:X}")
+    raise TimeoutError(f"No HID++ reply for {frame[2:4].hex()}")
+
+
+def read_reply(device, software_id, index, function, params=b"", *, need=1, address=0xFF):
+    # Address FF is direct USB. A paired slot uses a short HID++ ping.
+    report, size = (0x11, 16) if address == 0xFF else (0x10, 3)
+    header = bytes((report, address, index, function << 4 | software_id))
+    return exchange(device, header + params.ljust(size, b"\0"), need=need)
 
 
 def read_battery(read):
@@ -111,11 +122,16 @@ def read_profiles(read):
     }
 
 
-def inventory(query):
+def read_protocol(query):
     tag = secrets.token_bytes(1)
     ping = query(0, 1, b"\0\0" + tag, need=3)
     if ping[2:3] != tag:
         raise OSError("HID++ ping echo did not match")
+    return f"{ping[0]}.{ping[1]}"
+
+
+def inventory(query):
+    protocol = read_protocol(query)
     feature_set = query(0, 0, b"\x00\x01")[0]
     if not feature_set:
         raise OSError("Feature Set unavailable")
@@ -138,7 +154,7 @@ def inventory(query):
                              "version": firmware_label(record), "active": bool(record[8] & 1)})
 
     result = {
-        "hidpp": f"{ping[0]}.{ping[1]}", "feature_count_excluding_root": count,
+        "hidpp": protocol, "feature_count_excluding_root": count,
         "transport_mask": f"0x{u16(info, 5):04X}", "transport_model_ids": transport_ids(info),
         "firmware": firmware, "dfu_control_00c3_version": features.get(0x00C3, (0, None))[1],
     }
@@ -153,7 +169,39 @@ def inventory(query):
     return result
 
 
+def receiver_inventory(device):
+    # HID++ 1.0 read commands for connection state and slot 1 pairing information.
+    count = exchange(device, bytes.fromhex("10 FF 81 02 00 00 00"), need=2)[1]
+    result = {"paired_device_count": count, "paired_wireless_model_id": None, "wireless_hidpp": None}
+    if not count:
+        return result
+    if count != 1:
+        raise OSError(f"Expected a one-slot LIGHTSPEED receiver, got {count} paired devices")
+    slot = exchange(device, bytes.fromhex("10 FF 83 B5 20 00 00"), need=5)
+    if slot[0] != 0x20:
+        raise OSError("Receiver did not return slot 1 pairing information")
+    wpid = slot[3:5].hex().upper()
+    result["paired_wireless_model_id"] = wpid
+    if wpid != "40BC":
+        return result
+    try:
+        result["wireless_hidpp"] = read_protocol(
+            partial(read_reply, device, secrets.randbelow(15) + 1, address=1)
+        )
+    except HidppError as error:
+        if error.code != 0x08:  # Receiver cannot reach its paired device.
+            raise
+    except TimeoutError:
+        pass
+    return result
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--receiver", action="store_true",
+                        help="check the C547 LIGHTSPEED receiver and its paired G304 X slot")
+    args = parser.parse_args()
+
     import hid
 
     if sys.platform == "darwin":
@@ -163,18 +211,23 @@ def main():
         library.hid_darwin_set_open_exclusive.restype = None
         library.hid_darwin_set_open_exclusive(0)
 
-    interfaces = {row["path"]: row for row in hid.enumerate(0x046D, 0xC0A7)
+    pid = 0xC547 if args.receiver else 0xC0A7
+    target = "LIGHTSPEED receiver" if args.receiver else "wired G304 X"
+    interfaces = {row["path"]: row for row in hid.enumerate(0x046D, pid)
                   if row["usage_page"] == 0xFF00 and row["usage"] == 1}
     if len(interfaces) != 1:
-        raise OSError(f"Expected one wired G304 X vendor interface, found {len(interfaces)}")
+        raise OSError(f"Expected one {target} vendor interface, found {len(interfaces)}")
     path, row = interfaces.popitem()
     device = hid.device()
     device.open_path(path)
     try:
-        result = inventory(partial(read_reply, device, secrets.randbelow(15) + 1))
+        if args.receiver:
+            result = receiver_inventory(device)
+        else:
+            result = inventory(partial(read_reply, device, secrets.randbelow(15) + 1))
     finally:
         device.close()
-    print(json.dumps({"product": row["product_string"], "usb_vid_pid": "046D:C0A7",
+    print(json.dumps({"product": row["product_string"], "usb_vid_pid": f"046D:{pid:04X}",
                       "usb_bcd_device": f"0x{row['release_number']:04X}", **result}, indent=2))
 
 

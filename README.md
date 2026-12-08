@@ -23,6 +23,10 @@
 
 罗技发布过 G304 X 的 40.1.8 固件，其变更说明列出 DPI 上限提高到 25,600，以及性能和稳定性改进。此次实机检测使用鼠标原有的 40.0.7 版本。[罗技固件更新说明](https://support.logi.com/hc/zh-cn/articles/40270450396183-Logitech-G-HUB)
 
+## LIGHTSPEED 接收器
+
+扩展坞同时枚举出鼠标本体 `046D:C0A7` 和 LIGHTSPEED 接收器 `046D:C547`。接收器记录的无线型号 `40BC` 与鼠标直连时声明的型号一致。拔掉鼠标的数据线后，接收器收到鼠标返回的 HID++ 4.2 响应。插回后，鼠标在 USB 上重新枚举，接收器的无线查询未收到响应。[Solaar 接收器清单](https://pwr-solaar.github.io/Solaar/devices/)
+
 ## DPI 键的行为
 
 | 事件 | 模块返回的动作 |
@@ -47,6 +51,9 @@
 
 ~~~sh
 uv run --script tools/inspect_mouse.py
+uv run --script tools/inspect_mouse.py --receiver
 ~~~
+
+`--receiver` 读取这只 C547 接收器的配对信息，并向配对的 G304 X 查询 HID++ 协议版本。`wireless_hidpp` 有版本号时，表示查询当时无线链路可用。值为 `null` 时，可查看 `paired_wireless_model_id` 确认配对记录。
 
 `make check` 运行按键行为和协议字段解码测试，并将按键模块交叉编译为 Cortex-M4 可重定位目标文件。鼠标目前仍运行上述原厂固件。
