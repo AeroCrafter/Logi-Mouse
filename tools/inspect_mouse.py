@@ -147,11 +147,12 @@ def inventory(query):
     info = read_info(0, need=13)
     firmware = []
     for entity in range(info[0]):
-        record = read_info(1, bytes([entity]), need=9)
+        record = read_info(1, bytes([entity]), need=11)
         kind = record[0] & 0x0F
         if kind in (0, 1):
             firmware.append({"kind": ("application", "bootloader")[kind],
-                             "version": firmware_label(record), "active": bool(record[8] & 1)})
+                             "version": firmware_label(record), "active": bool(record[8] & 1),
+                             "transport_product_id": f"{u16(record, 9):04X}"})
 
     result = {
         "hidpp": protocol, "feature_count_excluding_root": count,

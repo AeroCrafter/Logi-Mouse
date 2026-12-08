@@ -9,7 +9,7 @@
 | USB 设备 | Logitech G304 X LIGHTSPEED，VID/PID `046D:C0A7`，USB 2.0 Full Speed |
 | USB 接口 | 鼠标 HID、键盘/媒体键 HID、罗技 HID++ 厂商接口 |
 | 应用固件 | `MPM 40.00.B0007`，当前运行 |
-| 引导程序 | `BL2 67.00.B0007` |
+| 引导程序 | `BL2 67.00.B0007`，报告的引导程序 USB PID 为 `ABE5` |
 | HID++ | 协议 4.2，根功能以外共 29 项功能，含 `0x00C3` 固件更新控制 v2 |
 | 连接能力 | `0x000C`，2.4 GHz 无线设备型号 ID `40BC`，有线型号 ID `C0A7`，经典蓝牙和低功耗蓝牙两位均为 0 |
 | DPI | 当前 X/Y 均为 3200，传感器返回的默认值均为 800，X 轴可调范围 100–25,000，步进 50 |
@@ -44,6 +44,23 @@
 ## 实机适配进度
 
 罗技为 G304 X 列出的连接方式是 USB-C 有线和 LIGHTSPEED。实机的 HID++ 更新控制功能可供识别，但目前没有找到此型号用于装载自定义应用的公开接口或可恢复的板级固件工程。要让按键模块在原板生效，需要在板级工程中接入 DPI 按键、HERO 传感器、USB、BLE HID 和兼容原装接收器的 LIGHTSPEED 实现。Nordic 已提供 BLE HID 鼠标示例，原板和原装接收器的适配仍需对应资料。[罗技连接说明](https://support.logi.com/hc/en-001/articles/36566654201239-How-to-connect-the-G304-X-G305-X-gaming-mouse-to-a-computer) · [Nordic BLE HID 鼠标示例](https://github.com/nrfconnect/sdk-nrf/tree/main/samples/bluetooth/peripheral_hids_mouse)
+
+### USB 更新与板级调试
+
+实机的 HID++ 设备信息返回了应用 PID `C0A7` 和引导程序 PID `ABE5`。运行态只列出更新控制功能 `0x00C3` v2，未列出旧版未签名更新控制 `0x00C1`。罗技的发布说明确认 G HUB 可更新到同型号原厂固件 40.1.8。此路径能否接收自定义应用仍无实机证据，原厂固件也尚未读回。[HID++ 功能定义](https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/hidpp20_constants.py) · [罗技固件更新说明](https://support.logi.com/hc/zh-cn/articles/40270450396183-Logitech-G-HUB)
+
+罗技的天线报告确认 MR0142 和 G304 X 的 MR0126 共用硬件，陶瓷天线覆盖 2.4–2.4835 GHz。报告没有给出主板 SWD 焊盘定义。通过 SWD 走原板编程还需要调试器和实际焊盘识别，才能检查调试访问状态和原厂固件能否备份。[罗技天线报告，第 2–3 页](https://device.report/m/e7ac3582e80888e423a6976ba3d76893fdee8ce10f259776ae033d7ae3bb327a.pdf#page=2) · [Nordic 外部板调试说明](https://docs.nordicsemi.com/r/bundle/ug_nrf52833_dk/page/ug/dk/ext_programming_support_p19.html)
+
+### nRF52833 DK 蓝牙 HID 固件
+
+[开发板工程](firmware/nrf52833-dk/Cargo.toml) 使用 Nordic S140 v7.2.0 运行加密的蓝牙 HID 服务。板上四键分别生成左键、向右移动、向左移动和向上滚动。开发板用固定电量值，配对信息在 RAM 中保留到掉电。固件用 HID 报告协议描述五个按键、16 位 X/Y 位移和滚轮，也包含 Boot Mouse 报告。
+
+~~~sh
+rustup target add thumbv7em-none-eabihf
+make firmware-dk
+~~~
+
+应用 ELF 位于 `build/nrf52833-dk/thumbv7em-none-eabihf/release/mouse-hid-dk`。已验证应用从 `0x27000` 起装载，并与 Nordic 原版 S140 v7.2.0 的 Flash 区间无重叠。此镜像使用 Nordic 开发板的引脚和内存布局。开发板的实际蓝牙配对，以及 G304 X 原板的 HERO、DPI 按键和原装接收器接入，均待硬件联调。[Nordic S140 下载](https://www.nordicsemi.com/Products/Development-software/S140/Download)
 
 ## 复查
 
