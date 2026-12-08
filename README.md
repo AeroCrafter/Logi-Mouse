@@ -69,8 +69,11 @@ make firmware-dk
 ~~~sh
 uv run --script tools/inspect_mouse.py
 uv run --script tools/inspect_mouse.py --receiver
+uv run --script tools/inspect_mouse.py --backup-profiles
 ~~~
 
 `--receiver` 读取这只 C547 接收器的配对信息，并向配对的 G304 X 查询 HID++ 协议版本。`wireless_hidpp` 有版本号时，表示查询当时无线链路可用。值为 `null` 时，可查看 `paired_wireless_model_id` 确认配对记录。
+
+`--backup-profiles` 在有线检测结果中附带 HID++ `0x8100` 可读取的板载配置扇区、当前配置槽和内置出厂配置数据。JSON 保存扇区原始内容，并记录已写入的板载扇区的 CRC 校验结果。配置快照不包含应用固件、引导程序和整片 Flash。实机备份存放在本地 `backups/`。[板载配置的扇区格式](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md)
 
 `make check` 运行按键行为和协议字段解码测试，并将按键模块交叉编译为 Cortex-M4 可重定位目标文件。鼠标目前仍运行上述原厂固件。

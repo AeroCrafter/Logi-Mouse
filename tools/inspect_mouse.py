@@ -5,6 +5,7 @@
 """Read G304 X HID++ operating settings or check its LIGHTSPEED receiver."""
 
 import argparse
+from binascii import crc_hqx
 import ctypes
 import json
 import secrets
@@ -122,6 +123,47 @@ def read_profiles(read):
     }
 
 
+def read_profile_sector(read, sector, size):
+    data = bytearray()
+    for offset in range(0, size, 16):
+        start = min(offset, size - 16)
+        params = sector.to_bytes(2, "big") + start.to_bytes(2, "big")
+        block = read(5, params, need=16)
+        overlap = offset - start
+        if block[:overlap] != data[start:offset]:
+            raise OSError(f"Profile sector {sector:04X} changed during reading")
+        data.extend(block[overlap:])
+    return bytes(data)
+
+
+def backup_profiles(read):
+    layout = read(0, need=10)
+    stored_count, factory_count = layout[6], layout[4]
+    size = u16(layout, 7)
+    if layout[0] != 1 or layout[1] != 7 or not stored_count or size < 16:
+        raise OSError("Expected G304 X format 7 onboard profile memory")
+
+    active = u16(read(4, need=2), 0)
+    stored = {}
+    for sector in range(stored_count):
+        data = read_profile_sector(read, sector, size)
+        crc_valid = None if data == b"\xff" * size else crc_hqx(data[:-2], 0xFFFF) == u16(data, size - 2)
+        stored[f"{sector:04X}"] = {"hex": data.hex(), "crc_valid": crc_valid}
+
+    factory = {}
+    if factory_count:
+        for sector in range(0x100, 0x101 + factory_count):
+            factory[f"{sector:04X}"] = read_profile_sector(read, sector, size).hex()
+
+    return {
+        "profile_format": layout[1],
+        "sector_size": size,
+        "active_profile_sector": f"{active:04X}",
+        "stored_sectors": stored,
+        "factory_sectors": factory,
+    }
+
+
 def read_protocol(query):
     tag = secrets.token_bytes(1)
     ping = query(0, 1, b"\0\0" + tag, need=3)
@@ -130,7 +172,7 @@ def read_protocol(query):
     return f"{ping[0]}.{ping[1]}"
 
 
-def inventory(query):
+def inventory(query, *, include_profile_backup=False):
     protocol = read_protocol(query)
     feature_set = query(0, 0, b"\x00\x01")[0]
     if not feature_set:
@@ -167,6 +209,10 @@ def inventory(query):
                 result[name] = reader(partial(query, features[feature][0]))
             except OSError as error:
                 result[name] = {"read_error": str(error)}
+    if include_profile_backup:
+        if 0x8100 not in features:
+            raise OSError("Onboard Profiles unavailable")
+        result["profile_backup"] = backup_profiles(partial(query, features[0x8100][0]))
     return result
 
 
@@ -199,8 +245,11 @@ def receiver_inventory(device):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--receiver", action="store_true",
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--receiver", action="store_true",
                         help="check the C547 LIGHTSPEED receiver and its paired G304 X slot")
+    action.add_argument("--backup-profiles", action="store_true",
+                        help="include the contents of the onboard and factory profile sectors")
     args = parser.parse_args()
 
     import hid
@@ -225,7 +274,8 @@ def main():
         if args.receiver:
             result = receiver_inventory(device)
         else:
-            result = inventory(partial(read_reply, device, secrets.randbelow(15) + 1))
+            result = inventory(partial(read_reply, device, secrets.randbelow(15) + 1),
+                               include_profile_backup=args.backup_profiles)
     finally:
         device.close()
     print(json.dumps({"product": row["product_string"], "usb_vid_pid": f"046D:{pid:04X}",

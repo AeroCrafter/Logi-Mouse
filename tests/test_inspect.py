@@ -25,6 +25,47 @@ class InventoryTest(unittest.TestCase):
         self.assertIsNone(probe.single_dpi_range(other_layout))
 
 
+class ProfileBackupTest(unittest.TestCase):
+    def test_255_byte_sector_reads_tail_without_requesting_past_end(self):
+        original = bytes(range(255))
+        offsets = []
+
+        def read(function, params, *, need):
+            self.assertEqual(function, 5)
+            self.assertEqual(need, 16)
+            self.assertEqual(params[:2], b"\x00\x01")
+            offset = probe.u16(params, 2)
+            offsets.append(offset)
+            return original[offset:offset + 16]
+
+        self.assertEqual(probe.read_profile_sector(read, 1, 255), original)
+        self.assertEqual(offsets, [*range(0, 240, 16), 239])
+
+    def test_capture_distinguishes_writable_and_factory_profile_memory(self):
+        descriptor = bytes.fromhex("01 07 01 01 01 06 02 00 FF 0A")
+        stored = bytes.fromhex("000101ff").ljust(253, b"\xFF") + bytes.fromhex("68ce")
+        blank = b"\xFF" * 255
+        data = {0: stored, 1: blank, 0x100: bytes(255), 0x101: bytes(range(255))}
+
+        def read(function, params=b"", *, need):
+            if function == 0:
+                return descriptor
+            if function == 4:
+                return b"\x00\x01"
+            self.assertEqual(function, 5)
+            sector = probe.u16(params, 0)
+            offset = probe.u16(params, 2)
+            return data[sector][offset:offset + need]
+
+        snapshot = probe.backup_profiles(read)
+        self.assertEqual(snapshot["active_profile_sector"], "0001")
+        self.assertEqual(snapshot["sector_size"], 255)
+        self.assertEqual(snapshot["stored_sectors"]["0000"]["hex"], stored.hex())
+        self.assertTrue(snapshot["stored_sectors"]["0000"]["crc_valid"])
+        self.assertIsNone(snapshot["stored_sectors"]["0001"]["crc_valid"])
+        self.assertEqual(snapshot["factory_sectors"]["0101"], data[0x101].hex())
+
+
 class ReceiverInventoryTest(unittest.TestCase):
     class Receiver:
         def __init__(self, *, wireless_id="40BC", online=False, paired=True):
