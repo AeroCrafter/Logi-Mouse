@@ -1,0 +1,132 @@
+{
+  "product": "G304 X LIGHTSPEED",
+  "usb_vid_pid": "046D:C0A7",
+  "usb_bcd_device": "0x4000",
+  "hidpp": "4.2",
+  "feature_count_excluding_root": 29,
+  "transport_mask": "0x000C",
+  "transport_model_ids": {
+    "2.4 GHz": "40BC",
+    "USB": "C0A7"
+  },
+  "firmware": [
+    {
+      "kind": "bootloader",
+      "version": "BL2 67.00.B0007",
+      "active": false,
+      "transport_product_id": "ABE5"
+    },
+    {
+      "kind": "application",
+      "version": "MPM 40.00.B0007",
+      "active": true,
+      "transport_product_id": "C0A7"
+    }
+  ],
+  "dfu_control_00c3_version": 2,
+  "battery": {
+    "percent": 100,
+    "state": "full"
+  },
+  "dpi": {
+    "x": 3200,
+    "default_x": 800,
+    "y": 3200,
+    "default_y": 800,
+    "x_range": {
+      "min": 100,
+      "max": 25000,
+      "step": 50
+    }
+  },
+  "wired_report_rate": {
+    "current_hz": 1000,
+    "supported_hz": [
+      125,
+      250,
+      500,
+      1000
+    ]
+  },
+  "profiles": {
+    "format": 7,
+    "slots": 5,
+    "buttons": 6,
+    "mode": "onboard"
+  },
+  "profile_backup": {
+    "profile_format": 7,
+    "sector_size": 255,
+    "active_profile_sector": "0001",
+    "stored_sectors": {
+      "0000": {
+        "hex": "000101ff000200ff000300ff000400ff000500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4037",
+        "crc_valid": true
+      },
+      "0001": {
+        "hex": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f40320000034dce",
+        "crc_valid": true
+      },
+      "0002": {
+        "hex": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f40320000034dce",
+        "crc_valid": true
+      },
+      "0003": {
+        "hex": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f40320000034dce",
+        "crc_valid": true
+      },
+      "0004": {
+        "hex": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f40320000034dce",
+        "crc_valid": true
+      },
+      "0005": {
+        "hex": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f40320000034dce",
+        "crc_valid": true
+      },
+      "0006": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "0007": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "0008": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "0009": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000A": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000B": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000C": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000D": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000E": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      },
+      "000F": {
+        "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "crc_valid": null
+      }
+    },
+    "factory_sectors": {
+      "0100": "010101ffffff03040506000102030405060000412f02003d48020009000000d00700000000000071980200000000009198020000000000ac0d420eb50e250f3d0f480f520f580f5f0f6d0f730f7a0f860f8c0f920f980fa10fa50fa90fb00fb30fb60fb90fbf0fc20fc50fca0fcd0fd10fd40fda0fde0fe10fe80feb0fef0ff20ff90ffd0f011005100d10111015101910211026102a102f1038103d1042104710511056105c1062106e1074107a1081108f1096109e10a610ae10be10c610cf10d710df10f010f7103011ac0dd60d0b0e350e4a0e510e550e570e590e5b0e5e0e650e6d0e740e7a0e800e860e8b0e8f0e930e970e9b0e9f0ea20ea50ea80e",
+      "0101": "030300002003200300b004b0040040064006006009600900800c800c0000000000ff00ffffffffffffffffff3c002c01800100018001000280010004800100088001001090050000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0300000000001f400000000300000000001f400000000300000000001f403200000300000000001f4032000003ffff"
+    }
+  }
+}

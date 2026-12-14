@@ -1,3 +1,5 @@
-/build/
-/backups/
-__pycache__/
+.DS_Store
+*.xcuserstate
+DerivedData/
+build/
+target/
