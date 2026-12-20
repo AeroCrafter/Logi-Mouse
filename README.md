@@ -74,7 +74,7 @@ uv run --script tools/inspect_mouse.py --backup-profiles
 
 `--receiver` reads this C547 receiver's pairing data and asks the paired G304 X for its HID++ protocol version. A non-null `wireless_hidpp` means the wireless link answered at that moment; `null` means check `paired_wireless_model_id` for a pairing record instead.
 
-`--backup-profiles` adds the onboard profile sectors readable through HID++ `0x8100`, the active slot, and the factory profile to the wired results. The JSON keeps raw sector contents and records CRC results for the sectors that were written. A snapshot is not the application firmware, bootloader, or whole flash. Backups stay in the local `backups/` folder. [Onboard profile sector format](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md)
+`--backup-profiles` adds the onboard profile sectors readable through HID++ `0x8100`, the active slot, and the factory profile to the wired results. The JSON keeps raw sector contents and records CRC results for the sectors that were written. This captures profile settings only. The command writes JSON to standard output. Keep any saved output in the ignored `backups/` directory and omit raw device data from issues. [Onboard profile sector format](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md)
 
 `make check` runs the button-behaviour and protocol-decoding tests, and cross-compiles the button module as a Cortex-M4 relocatable object. The mouse itself still runs stock firmware.
 

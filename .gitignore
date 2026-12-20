@@ -3,3 +3,6 @@
 DerivedData/
 build/
 target/
+
+# Local device profiles and firmware archives
+/backups/
